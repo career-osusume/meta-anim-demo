@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meta広告エンハンス アニメーション デモ</title>
+<style>
+  :root{
+    --bg:#f5f4ef;
+    --surface:#ffffff;
+    --line:rgba(20,20,20,.12);
+    --line-strong:rgba(20,20,20,.22);
+    --text:#1b1b1a;
+    --text-sub:#5f5e5a;
+    --accent:#185fa5;
+    --accent-bg:#e6f1fb;
+    --accent-line:#85b7eb;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,system-ui,sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:40px 20px 64px}
+  header h1{font-size:22px;font-weight:600;margin:0 0 6px}
+  header p{font-size:14px;color:var(--text-sub);margin:0}
+  .panel{
+    margin-top:28px;
+    background:var(--surface);
+    border:0.5px solid var(--line);
+    border-radius:16px;
+    padding:28px;
+    display:flex;
+    gap:32px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .stagewrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .phone{
+    position:relative;width:268px;height:476px;border-radius:30px;
+    background:#0b0b0c;padding:8px;box-shadow:0 8px 30px rgba(0,0,0,.18);
+  }
+  .stage{
+    position:relative;width:100%;height:100%;overflow:hidden;border-radius:22px;
+    background:#0b0b0c;perspective:1000px;
+  }
+  .creative{position:absolute;inset:0;transform-origin:center;will-change:transform;transform-style:preserve-3d}
+  .sample{
+    position:absolute;inset:0;
+    background:linear-gradient(135deg,#dfeaf7 0%,#eef1f4 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    transform-style:preserve-3d;
+  }
+  .sample .blob{
+    width:128px;height:128px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#dcebfb 0%,#9cc3ee 38%,#5b93cf 70%,#2f6aa8 100%);
+    box-shadow:0 18px 34px rgba(20,45,80,.38);
+    transform:translateZ(60px);
+  }
+  .sample .bar{width:152px;height:14px;border-radius:7px;background:rgba(20,20,20,.18);transform:translateZ(14px)}
+  .sample .bar.short{width:96px}
+  .creative img{width:100%;height:100%;object-fit:cover;display:block}
+  .txt{
+    position:absolute;left:0;right:0;bottom:58px;text-align:center;
+    font-size:22px;font-weight:700;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.6);
+    opacity:0;padding:0 18px;
+  }
+  .stagecap{font-size:12px;color:var(--text-sub)}
+  .controls{display:flex;flex-direction:column;gap:18px;min-width:280px;flex:1}
+  .group-title{font-size:12px;color:var(--text-sub);letter-spacing:.04em;margin:0 0 8px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+  .pat-btn{
+    padding:9px 14px;font-size:13px;border-radius:10px;cursor:pointer;
+    background:var(--surface);color:var(--text);
+    border:0.5px solid var(--line-strong);transition:all .15s;
+  }
+  .pat-btn:hover{background:#f0f0ec}
+  .pat-btn.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-line)}
+  .desc{
+    font-size:13px;color:var(--text-sub);background:#faf9f5;
+    border:0.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:62px;
+  }
+  .desc b{color:var(--text);font-weight:600}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .tool-btn{
+    padding:9px 14px;font-size:13px;border-radius:10px;cursor:pointer;
+    background:var(--surface);border:0.5px solid var(--line-strong);color:var(--text);
+  }
+  .tool-btn:hover{background:#f0f0ec}
+  .note{
+    margin-top:24px;font-size:12.5px;color:var(--text-sub);
+    border-left:3px solid var(--accent-line);padding:4px 0 4px 14px;
+  }
+  footer{margin-top:28px;font-size:12px;color:var(--text-sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Meta広告 エンハンス アニメーション デモ</h1>
+    <p>静止画に自動で付与される「動き」の系統を再現したものです。ボタンで切り替え、実画像でも確認できます。</p>
+  </header>
+
+  <div class="panel">
+    <div class="stagewrap">
+      <div class="phone">
+        <div class="stage">
+          <div class="creative anim-zoom" id="creative">
+            <div class="sample">
+              <div class="blob"></div>
+              <div class="bar"></div>
+              <div class="bar short"></div>
+            </div>
+          </div>
+          <div class="txt" id="txt">キャンペーン実施中</div>
+        </div>
+      </div>
+      <div class="stagecap">配信面イメージ（リール／ストーリーズ／フィード）</div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <p class="group-title">主な動き（4系統）</p>
+        <div class="btnrow">
+          <button class="pat-btn active" data-anim="anim-zoom" data-text="0"
+            data-desc="<b>ズーム</b>：中心や被写体に向かって徐々に拡大／縮小し、奥行きと動きを加える。">ズーム</button>
+          <button class="pat-btn" data-anim="anim-pan" data-text="0"
+            data-desc="<b>パン</b>：画像をゆっくり左右・上下にスライドさせる。">パン（横スライド）</button>
+          <button class="pat-btn" data-anim="anim-tilt" data-text="0"
+            data-desc="<b>3D・奥行き</b>：画像をわずかに傾け、脈打つ（パルス）ような立体的な動きを付与。">3D・奥行き</button>
+          <button class="pat-btn" data-anim="anim-ai" data-text="0"
+            data-desc="<b>AI被写体モーション</b>：カメラワークではなく、被写体自体をAIが自然に動かす新方式（※本番はAI生成のため、ここでは近似表現）。">AI被写体モーション</button>
+        </div>
+      </div>
+
+      <div>
+        <p class="group-title">補助・複合</p>
+        <div class="btnrow">
+          <button class="pat-btn" data-anim="anim-ken" data-text="0"
+            data-desc="<b>ケンバーンズ</b>：ズーム＋パンの複合。正式名称ではなく俗称。">ケンバーンズ（複合）</button>
+          <button class="pat-btn" data-anim="anim-zoom" data-text="1"
+            data-desc="<b>テキストオーバーレイ</b>：広告文を画像上に重ね、出現させる。動き方の仕様は非公開。">テキストオーバーレイ</button>
+        </div>
+      </div>
+
+      <div class="desc" id="desc"><b>ズーム</b>：中心や被写体に向かって徐々に拡大／縮小し、奥行きと動きを加える。</div>
+    </div>
+  </div>
+
+  <p class="note">
+    これは動きの「種類」を体感するための再現デモです。実際の配信では、どのパターンが・どの強さで当たるかをMetaのAIが自動で判断するため、本番と完全には一致しません。最終確認は広告作成画面のプレビュー（Advantage+ creative enhancementsフィルタ）で行うのが確実です。
+  </p>
+
+  <footer>作成：デモ用 / Meta Advantage+ creative の挙動再現</footer>
+</div>
+
+<script>
+(function(){
+  var creative=document.getElementById('creative');
+  var txt=document.getElementById('txt');
+  var desc=document.getElementById('desc');
+  var btns=document.querySelectorAll('.pat-btn');
+  var animClasses=['anim-zoom','anim-pan','anim-tilt','anim-ai','anim-ken'];
+
+  var css=document.createElement('style');
+  css.textContent=
+    '.anim-zoom{animation:zoom 5s ease-in-out infinite alternate}'+
+    '.anim-pan{animation:pan 6s ease-in-out infinite alternate}'+
+    '.anim-tilt{animation:tilt 4.5s ease-in-out infinite}'+
+    '.anim-ai{animation:ai 5s ease-in-out infinite}'+
+    '.anim-ken{animation:ken 8s ease-in-out infinite alternate}'+
+    '.txt-on{animation:txtin 3.6s ease-in-out infinite}'+
+    '@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.22)}}'+
+    '@keyframes pan{from{transform:scale(1.3) translate(5%,4%)}to{transform:scale(1.3) translate(-5%,-4%)}}'+
+    '@keyframes tilt{0%{transform:rotateY(-15deg) rotateX(7deg) scale(1.08)}25%{transform:rotateY(0deg) rotateX(0deg) scale(1.2)}50%{transform:rotateY(15deg) rotateX(-7deg) scale(1.08)}75%{transform:rotateY(0deg) rotateX(0deg) scale(1.2)}100%{transform:rotateY(-15deg) rotateX(7deg) scale(1.08)}}'+
+    '@keyframes ai{0%{transform:scale(1.08) translate(0,0) skewX(0deg)}25%{transform:scale(1.1) translate(-1.5%,1%) skewX(.6deg)}50%{transform:scale(1.12) translate(1%,-1%) skewX(-.4deg)}75%{transform:scale(1.1) translate(-.5%,1.5%) skewX(.5deg)}100%{transform:scale(1.08) translate(0,0) skewX(0deg)}}'+
+    '@keyframes ken{from{transform:scale(1) translate(0,0)}to{transform:scale(1.34) translate(-7%,-5%)}}'+
+    '@keyframes txtin{0%{opacity:0;transform:translateY(22px)}28%{opacity:1;transform:translateY(0)}72%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-12px)}}';
+  document.head.appendChild(css);
+
+  function apply(anim,showText,descHtml){
+    animClasses.forEach(function(c){creative.classList.remove(c)});
+    void creative.offsetWidth;
+    creative.classList.add(anim);
+    txt.classList.remove('txt-on');
+    void txt.offsetWidth;
+    if(showText==='1'){txt.classList.add('txt-on')}else{txt.style.opacity='0'}
+    if(descHtml){desc.innerHTML=descHtml}
+  }
+
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){x.classList.remove('active')});
+      b.classList.add('active');
+      apply(b.getAttribute('data-anim'),b.getAttribute('data-text'),b.getAttribute('data-desc'));
+    });
+  });
+})();
+</script>
+</body>
+</html>
